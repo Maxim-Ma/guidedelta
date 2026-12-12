@@ -1,0 +1,21 @@
+name: GuideDelta
+description: Catch newly broken links and package scripts in agent guides and READMEs.
+branding:
+  icon: book-open
+  color: yellow
+inputs:
+  base:
+    description: Base commit or branch (defaults to the pull request base)
+    default: ${{ github.event.pull_request.base.sha }}
+  head:
+    description: Head commit or branch (defaults to the pull request head)
+    default: ${{ github.event.pull_request.head.sha }}
+runs:
+  using: composite
+  steps:
+    - name: Check guide references
+      shell: bash
+      env:
+        GUIDEDELTA_BASE: ${{ inputs.base }}
+        GUIDEDELTA_HEAD: ${{ inputs.head }}
+      run: node "$GITHUB_ACTION_PATH/bin/guidedelta.js" --base "${GUIDEDELTA_BASE:-HEAD^}" --head "${GUIDEDELTA_HEAD:-HEAD}" --format github

@@ -1,0 +1,13 @@
+{
+  "name": "guidedelta",
+  "version": "0.1.0",
+  "description": "Catch the guide links and package scripts a pull request breaks.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "bin": { "guidedelta": "./bin/guidedelta.js" },
+  "scripts": { "test": "node --test", "demo": "node bin/guidedelta.js --demo" },
+  "files": ["bin", "src", "README.zh-CN.md", "action.yml"],
+  "repository": "github:Maxim-Ma/guidedelta",
+  "keywords": ["agents-md", "documentation", "git", "github-actions", "monorepo"]
+}
