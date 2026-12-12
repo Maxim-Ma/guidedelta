@@ -2,16 +2,27 @@
 
 **在合并 PR 前，发现这次改动弄坏的 AI 编程指令。**
 
-有人把入门文档改名，把测试脚本从 `verify` 改成 `check`，却没碰 `AGENTS.md`。GuideDelta 会重新核对指南里的引用，在对应行标记问题。Git 识别出文件重命名，或同一包里存在唯一命令内容相同的脚本时，它还会给出替换建议。
+GuideDelta 比较两次 Git 提交，找出编程指南和 README 中因本次改动而失效的链接和脚本命令。
 
 [English](README.md) · [MIT 许可证](LICENSE)
 
+## OpenSRE 的一次框架迁移
+
+OpenSRE 移除 LangGraph 时，在 README 里请贡献者阅读 `AGENT_ARCHITECTURE.md`，但仓库里没有这个文件。六周后，维护者合并了另一个 PR，将链接改为 `AGENTS.md`。[迁移 PR #1957](https://github.com/Tracer-Cloud/opensre/pull/1957) · [修复 PR #2958](https://github.com/Tracer-Cloud/opensre/pull/2958/files)
+
+用 GuideDelta v0.1.0 回放迁移提交，工具定位到了当时 README 的第 179 行。
+
 ```text
-AGENTS.md:3  regressed link  docs/setup.md
-  → Try docs/development.md
-AGENTS.md:4  regressed script  npm run verify (package.json)
-  → Try npm run check
-2 findings across 1 guide.
+README.md:179  introduced link  AGENT_ARCHITECTURE.md
+1 finding across 33 guides.
+```
+
+在空目录中运行以下命令即可复现，需要 Git 和 Node.js 20 或更新版本。最后一条命令的预期退出码是 `1`，表示发现了坏链接。
+
+```sh
+git init -q
+git fetch --quiet --no-tags --depth=2 https://github.com/Tracer-Cloud/opensre.git 57a5cbe0cfb5efa0fe12d125d74c1300fc397270
+npx --yes https://github.com/Maxim-Ma/guidedelta/archive/refs/tags/v0.1.0.tar.gz --base 'FETCH_HEAD^' --head FETCH_HEAD
 ```
 
 ## 运行演示

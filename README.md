@@ -2,16 +2,27 @@
 
 **Catch the PR that breaks your agent instructions.**
 
-A pull request renames a setup guide and a package script. Nobody edits `AGENTS.md`. The next coding agent follows both stale instructions. GuideDelta catches the two broken references during review and points to their replacements.
+GuideDelta compares two Git commits to find newly broken links and package scripts in agent guides and READMEs.
 
 [简体中文](README.zh-CN.md) · [MIT license](LICENSE) · [CI runs](https://github.com/Maxim-Ma/guidedelta/actions/workflows/test.yml)
 
+## OpenSRE case study
+
+When OpenSRE migrated off LangGraph, its README directed contributors to `AGENT_ARCHITECTURE.md`. That file was missing. Six weeks later, a follow-up PR pointed the link to `AGENTS.md`. [Migration PR #1957](https://github.com/Tracer-Cloud/opensre/pull/1957) · [Fix PR #2958](https://github.com/Tracer-Cloud/opensre/pull/2958/files)
+
+Replaying the migration commit with GuideDelta v0.1.0 flags line 179 of the README.
+
 ```text
-AGENTS.md:3  regressed link  docs/setup.md
-  → Try docs/development.md
-AGENTS.md:4  regressed script  npm run verify (package.json)
-  → Try npm run check
-2 findings across 1 guide.
+README.md:179  introduced link  AGENT_ARCHITECTURE.md
+1 finding across 33 guides.
+```
+
+To reproduce it, run these commands in an empty directory with Git and Node.js 20 or later. The expected exit code is `1` because the check found a broken link.
+
+```sh
+git init -q
+git fetch --quiet --no-tags --depth=2 https://github.com/Tracer-Cloud/opensre.git 57a5cbe0cfb5efa0fe12d125d74c1300fc397270
+npx --yes https://github.com/Maxim-Ma/guidedelta/archive/refs/tags/v0.1.0.tar.gz --base 'FETCH_HEAD^' --head FETCH_HEAD
 ```
 
 ## Try it in 20 seconds
